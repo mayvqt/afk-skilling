@@ -70,6 +70,11 @@ final class Woodcutting implements AfkActivity
 	private static Tree tree(Client client, int objectId)
 	{
 		ObjectComposition composition = client.getObjectDefinition(objectId);
+		// Farming patch trees are multilocs: the base object is the patch, the grown tree is its impostor.
+		if (composition != null && composition.getImpostorIds() != null)
+		{
+			composition = composition.getImpostor();
+		}
 		String name = composition == null ? null : composition.getName();
 		if (name == null)
 		{

@@ -10,7 +10,7 @@ import net.runelite.api.WorldView;
 import net.runelite.api.coords.LocalPoint;
 
 /**
- * Finds what the player is working on from the objects on the 3x3 tiles around them. Objects aren't
+ * Finds what the player is working on from the objects on the 3x3 tiles around them (on their plane and below). Objects aren't
  * interaction targets, and a multi-tile object sits on every tile it covers, so the 3x3 is enough.
  */
 final class Nearby
@@ -29,17 +29,23 @@ final class Nearby
 		{
 			return null;
 		}
-		Tile[][] tiles = view.getScene().getTiles()[view.getPlane()];
+		Tile[][][] planes = view.getScene().getTiles();
 		int px = location.getSceneX();
 		int py = location.getSceneY();
-		for (int x = Math.max(px - 1, 0); x <= Math.min(px + 1, tiles.length - 1); x++)
+		// Own plane first, then the ones below: some trees (the Farming Guild redwood) are chopped from a
+		// platform above the plane the tree object sits on.
+		for (int plane = view.getPlane(); plane >= 0; plane--)
 		{
-			for (int y = Math.max(py - 1, 0); y <= Math.min(py + 1, tiles[x].length - 1); y++)
+			Tile[][] tiles = planes[plane];
+			for (int x = Math.max(px - 1, 0); x <= Math.min(px + 1, tiles.length - 1); x++)
 			{
-				T found = classify(tiles[x][y], classify);
-				if (found != null)
+				for (int y = Math.max(py - 1, 0); y <= Math.min(py + 1, tiles[x].length - 1); y++)
 				{
-					return found;
+					T found = classify(tiles[x][y], classify);
+					if (found != null)
+					{
+						return found;
+					}
 				}
 			}
 		}
