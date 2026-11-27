@@ -105,34 +105,35 @@ final class Mining implements AfkActivity
 		DENSE_ESSENCE,
 	}
 
-	private static final Caption STAR = new Caption("Mining", "mining a star", "star shrank");
-	private static final Caption MOTHERLODE = new Caption("Mining", "mining pay-dirt", "vein's dry");
-	private static final Caption AMETHYST = new Caption("Mining", "mining amethyst", "amethyst's tapped");
-	private static final Caption DENSE_ESSENCE = new Caption("Mining", "mining essence", "pillar's spent");
-	private static final Caption OTHER = new Caption("Mining", "mining ore", "rock's empty");
+	private static final String SKILL = "Mining";
 
 	@Override
-	public Caption detect(Client client, Player player, AfkSkillingConfig config)
+	public String detect(Client client, Player player, AfkSkillingConfig config)
 	{
 		if (!MINING_ANIMATIONS.contains(player.getAnimation()))
 		{
 			return null;
 		}
 		Spot spot = Nearby.find(player, Mining::spot);
+		return enabled(spot, config) ? SKILL : null;
+	}
+
+	private static boolean enabled(Spot spot, AfkSkillingConfig config)
+	{
 		if (spot == null)
 		{
-			return config.miningOther() ? OTHER : null;
+			return config.miningOther();
 		}
 		switch (spot)
 		{
 			case STAR:
-				return config.miningStars() ? STAR : null;
+				return config.miningStars();
 			case MOTHERLODE:
-				return config.miningMotherlode() ? MOTHERLODE : null;
+				return config.miningMotherlode();
 			case AMETHYST:
-				return config.miningAmethyst() ? AMETHYST : null;
+				return config.miningAmethyst();
 			default:
-				return config.miningDenseEssence() ? DENSE_ESSENCE : null;
+				return config.miningDenseEssence();
 		}
 	}
 

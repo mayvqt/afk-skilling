@@ -22,7 +22,6 @@ final class AfkOverlay extends Overlay
 	private static final float[] GLOW_STOPS = {0f, 0.55f, 1f};
 	private static final Color TEXT = new Color(240, 235, 225);
 	private static final Font TITLE_FONT = new Font(Font.SANS_SERIF, Font.PLAIN, 44);
-	private static final Font SUBTITLE_FONT = new Font(Font.SANS_SERIF, Font.PLAIN, 16);
 
 	private final Client client;
 	private final AfkSkillingConfig config;
@@ -32,7 +31,7 @@ final class AfkOverlay extends Overlay
 	private double alert;
 	private double text;
 	private long lastNanos;
-	private volatile Caption caption;
+	private volatile String skill;
 
 	@Inject
 	AfkOverlay(Client client, AfkSkillingConfig config, AfkTracker tracker)
@@ -69,10 +68,10 @@ final class AfkOverlay extends Overlay
 			g.fillRect(0, 0, w, h);
 		}
 		double seconds = now / 1e9;
-		Caption caption = this.caption;
-		if (text >= 0.002 && caption != null)
+		String skill = this.skill;
+		if (text >= 0.002 && skill != null)
 		{
-			drawCaption(g, caption, w, h, seconds);
+			drawCaption(g, alert > 0.5 ? "Idle" : skill, w, h, seconds);
 		}
 		if (alert >= 0.002)
 		{
@@ -90,23 +89,19 @@ final class AfkOverlay extends Overlay
 		return null;
 	}
 
-	void setCaption(Caption caption)
+	void setSkill(String skill)
 	{
-		this.caption = caption;
+		this.skill = skill;
 	}
 
-	/** The skill, breathing slowly, with a quiet line under it that swaps to the stopped line while alerting. */
-	private void drawCaption(Graphics2D g, Caption caption, int w, int h, double seconds)
+	/** One word, breathing slowly: the skill while AFK, "Idle" while alerting. */
+	private void drawCaption(Graphics2D g, String caption, int w, int h, double seconds)
 	{
-		String title = caption.skill;
-		String subtitle = alert > 0.5 ? caption.stopped : caption.doing;
 		double breathe = 0.8 + 0.2 * Math.sin(2 * Math.PI * seconds / BREATHE_SECONDS);
 
 		Object aa = g.getRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING);
 		g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-		int cy = h / 2;
-		drawCentred(g, TITLE_FONT, title, w / 2, cy, text * breathe * 0.9);
-		drawCentred(g, SUBTITLE_FONT, subtitle, w / 2, cy + 34, text * breathe * 0.5);
+		drawCentred(g, TITLE_FONT, caption, w / 2, h / 2, text * breathe * 0.9);
 		g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, aa);
 	}
 

@@ -8,9 +8,9 @@ import net.runelite.api.Player;
 interface AfkActivity
 {
 	/**
-	 * What to show on the dimmed screen for the activity the local player is doing this tick, or null when
+	 * The skill shown on the dimmed screen for the activity the local player is doing this tick, or null when
 	 * they aren't doing it or it's switched off in the config.
 	 */
 	@Nullable
-	Caption detect(Client client, Player player, AfkSkillingConfig config);
+	String detect(Client client, Player player, AfkSkillingConfig config);
 }

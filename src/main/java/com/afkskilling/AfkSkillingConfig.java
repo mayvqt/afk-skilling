@@ -209,11 +209,23 @@ public interface AfkSkillingConfig extends Config
 	}
 
 	@ConfigItem(
+		keyName = "woodcuttingIronwood",
+		name = "Ironwoods",
+		description = "Cutting ironwood trees",
+		section = woodcutting,
+		position = 3
+	)
+	default boolean woodcuttingIronwood()
+	{
+		return true;
+	}
+
+	@ConfigItem(
 		keyName = "woodcuttingRedwood",
 		name = "Redwoods",
 		description = "Cutting redwood trees",
 		section = woodcutting,
-		position = 3
+		position = 4
 	)
 	default boolean woodcuttingRedwood()
 	{

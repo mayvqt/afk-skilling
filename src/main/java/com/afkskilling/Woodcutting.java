@@ -7,8 +7,8 @@ import net.runelite.api.Player;
 import net.runelite.api.gameval.AnimationID;
 
 /**
- * Woodcutting magic trees, yews and redwoods. Trees are matched by name, since each has dozens of object
- * ids (farming growth stages, Forestry, Woodcutting Guild); other trees are too quick to be AFK.
+ * Woodcutting magic trees, yews, ironwoods and redwoods. Trees are matched by name, since each has dozens of
+ * object ids (farming growth stages, Forestry, Woodcutting Guild); other trees are too quick to be AFK.
  */
 final class Woodcutting implements AfkActivity
 {
@@ -33,38 +33,38 @@ final class Woodcutting implements AfkActivity
 		AnimationID.HUMAN_WOODCUTTING_TRAILBLAZER_RELOADED_AXE,
 		AnimationID.HUMAN_WOODCUTTING_TRAILBLAZER_RELOADED_AXE_NO_INFERNAL);
 
-	private static final Caption MAGIC = new Caption("Woodcutting", "chopping magics", "magic's down");
-	private static final Caption YEW = new Caption("Woodcutting", "chopping yews", "yew's down");
-	private static final Caption REDWOOD = new Caption("Woodcutting", "chopping redwoods", "redwood's down");
-
 	@Override
-	public Caption detect(Client client, Player player, AfkSkillingConfig config)
+	public String detect(Client client, Player player, AfkSkillingConfig config)
 	{
 		if (!WOODCUTTING_ANIMATIONS.contains(player.getAnimation()))
 		{
 			return null;
 		}
 		Tree tree = Nearby.find(player, id -> tree(client, id));
-		if (tree == null)
-		{
-			return null;
-		}
-		switch (tree)
-		{
-			case MAGIC:
-				return config.woodcuttingMagic() ? MAGIC : null;
-			case YEW:
-				return config.woodcuttingYew() ? YEW : null;
-			default:
-				return config.woodcuttingRedwood() ? REDWOOD : null;
-		}
+		return tree != null && enabled(tree, config) ? "Woodcutting" : null;
 	}
 
 	private enum Tree
 	{
 		MAGIC,
 		YEW,
+		IRONWOOD,
 		REDWOOD,
+	}
+
+	private static boolean enabled(Tree tree, AfkSkillingConfig config)
+	{
+		switch (tree)
+		{
+			case MAGIC:
+				return config.woodcuttingMagic();
+			case YEW:
+				return config.woodcuttingYew();
+			case IRONWOOD:
+				return config.woodcuttingIronwood();
+			default:
+				return config.woodcuttingRedwood();
+		}
 	}
 
 	private static Tree tree(Client client, int objectId)
@@ -88,6 +88,10 @@ final class Woodcutting implements AfkActivity
 		if (name.startsWith("yew"))
 		{
 			return Tree.YEW;
+		}
+		if (name.startsWith("ironwood"))
+		{
+			return Tree.IRONWOOD;
 		}
 		return name.startsWith("redwood") ? Tree.REDWOOD : null;
 	}

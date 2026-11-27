@@ -135,13 +135,13 @@ public class AfkSkillingPlugin extends Plugin
 			&& location.equals(lastLocation);
 		lastLocation = location;
 
-		Caption active = null;
+		String active = null;
 		for (AfkActivity activity : activities)
 		{
 			active = activity.detect(client, player, config);
 			if (active != null)
 			{
-				overlay.setCaption(active);
+				overlay.setSkill(active);
 				break;
 			}
 		}
