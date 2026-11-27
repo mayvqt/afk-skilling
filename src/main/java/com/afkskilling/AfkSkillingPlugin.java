@@ -146,8 +146,15 @@ public class AfkSkillingPlugin extends Plugin
 			}
 		}
 		tracker.tick(active != null, idle, config.alertDelay());
+		if (log.isDebugEnabled())
+		{
+			logChange(player, active);
+		}
+	}
 
-		// For adding activities: shows the animation and target ids to match on, once per change.
+	/** For adding activities: logs the animation and target ids to match on, once per change. */
+	private void logChange(Player player, String active)
+	{
 		Actor target = player.getInteracting();
 		String debug = "anim=" + player.getAnimation() + " target="
 			+ (target instanceof NPC ? target.getName() + "#" + ((NPC) target).getId() : target == null ? "none" : target.getName())

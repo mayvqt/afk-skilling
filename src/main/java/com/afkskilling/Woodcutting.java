@@ -1,6 +1,7 @@
 package com.afkskilling;
 
 import java.util.Set;
+import java.util.function.Predicate;
 import net.runelite.api.Client;
 import net.runelite.api.ObjectComposition;
 import net.runelite.api.Player;
@@ -41,29 +42,23 @@ final class Woodcutting implements AfkActivity
 			return null;
 		}
 		Tree tree = Nearby.find(player, id -> tree(client, id));
-		return tree != null && enabled(tree, config) ? "Woodcutting" : null;
+		return tree != null && tree.enabled.test(config) ? "Woodcutting" : null;
 	}
 
 	private enum Tree
 	{
-		MAGIC,
-		YEW,
-		IRONWOOD,
-		REDWOOD,
-	}
+		MAGIC("magic tree", AfkSkillingConfig::woodcuttingMagic),
+		YEW("yew", AfkSkillingConfig::woodcuttingYew),
+		IRONWOOD("ironwood", AfkSkillingConfig::woodcuttingIronwood),
+		REDWOOD("redwood", AfkSkillingConfig::woodcuttingRedwood);
 
-	private static boolean enabled(Tree tree, AfkSkillingConfig config)
-	{
-		switch (tree)
+		private final String name;
+		private final Predicate<AfkSkillingConfig> enabled;
+
+		Tree(String name, Predicate<AfkSkillingConfig> enabled)
 		{
-			case MAGIC:
-				return config.woodcuttingMagic();
-			case YEW:
-				return config.woodcuttingYew();
-			case IRONWOOD:
-				return config.woodcuttingIronwood();
-			default:
-				return config.woodcuttingRedwood();
+			this.name = name;
+			this.enabled = enabled;
 		}
 	}
 
@@ -81,18 +76,13 @@ final class Woodcutting implements AfkActivity
 			return null;
 		}
 		name = name.toLowerCase();
-		if (name.startsWith("magic tree"))
+		for (Tree tree : Tree.values())
 		{
-			return Tree.MAGIC;
+			if (name.startsWith(tree.name))
+			{
+				return tree;
+			}
 		}
-		if (name.startsWith("yew"))
-		{
-			return Tree.YEW;
-		}
-		if (name.startsWith("ironwood"))
-		{
-			return Tree.IRONWOOD;
-		}
-		return name.startsWith("redwood") ? Tree.REDWOOD : null;
+		return null;
 	}
 }
