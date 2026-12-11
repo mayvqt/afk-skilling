@@ -14,6 +14,9 @@ import net.runelite.api.Player;
 import net.runelite.api.coords.WorldPoint;
 import net.runelite.api.events.GameStateChanged;
 import net.runelite.api.events.GameTick;
+import net.runelite.api.events.HitsplatApplied;
+import net.runelite.api.events.ItemContainerChanged;
+import net.runelite.api.gameval.InventoryID;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.input.KeyListener;
@@ -27,18 +30,14 @@ import net.runelite.client.ui.overlay.OverlayManager;
 @Slf4j
 @PluginDescriptor(
 	name = "AFK Skilling",
-	description = "Dims the screen while you AFK skill, then pulses a soft glow when you go idle",
+	description = "Dims the screen while you AFK skill, then pulses a soft full-screen glow when you go idle",
 	tags = {"afk", "idle", "skilling", "fishing", "mining", "stars", "woodcutting", "sailing", "notifier", "dim"}
 )
 public class AfkSkillingPlugin extends Plugin
 {
-	// Instances, not constants: Repeating keeps per-tick state, so each plugin start gets fresh ones.
-	private final List<AfkActivity> activities = List.of(
-		new Fishing(), new Mining(), new Woodcutting(), new Salvaging(), new GemstoneCrab(),
-		Repeating.plankMake(), Repeating.campfire());
-
 	// gameval has no constant for "no animation"; the legacy AnimationID.IDLE is deprecated.
 	private static final int NO_ANIMATION = -1;
+	private static final int INVENTORY_SLOTS = 28;
 
 	@Inject
 	private Client client;
@@ -61,8 +60,10 @@ public class AfkSkillingPlugin extends Plugin
 	@Inject
 	private MouseManager mouseManager;
 
+	private List<AfkActivity> activities = List.of();
 	private WorldPoint lastLocation;
 	private String lastDebug;
+	private boolean inventoryFull;
 
 	private final KeyListener keyListener = new KeyListener()
 	{
@@ -96,6 +97,10 @@ public class AfkSkillingPlugin extends Plugin
 	@Override
 	protected void startUp()
 	{
+		// Built per start: Repeating keeps per-tick state that must not survive a restart.
+		activities = List.of(
+			new Fishing(), new Mining(), new Woodcutting(), new Salvaging(), new GemstoneCrab(),
+			Repeating.plankMake(), Repeating.campfire());
 		overlayManager.add(overlay);
 		keyManager.registerKeyListener(keyListener);
 		mouseManager.registerMouseListener(mouseListener);
@@ -122,6 +127,31 @@ public class AfkSkillingPlugin extends Plugin
 	}
 
 	@Subscribe
+	public void onHitsplatApplied(HitsplatApplied event)
+	{
+		if (event.getActor() == client.getLocalPlayer() && event.getHitsplat().getAmount() > 0)
+		{
+			tracker.alert("Attacked");
+		}
+	}
+
+	@Subscribe
+	public void onItemContainerChanged(ItemContainerChanged event)
+	{
+		if (event.getContainerId() != InventoryID.INV)
+		{
+			return;
+		}
+		// Only on the change to full: Plank Make runs with a full inventory the whole time.
+		boolean full = event.getItemContainer().count() == INVENTORY_SLOTS;
+		if (full && !inventoryFull)
+		{
+			tracker.alert("Full");
+		}
+		inventoryFull = full;
+	}
+
+	@Subscribe
 	public void onGameTick(GameTick tick)
 	{
 		Player player = client.getLocalPlayer();
@@ -141,11 +171,10 @@ public class AfkSkillingPlugin extends Plugin
 			active = activity.detect(client, player, config);
 			if (active != null)
 			{
-				overlay.setSkill(active);
 				break;
 			}
 		}
-		tracker.tick(active != null, idle, config.alertDelay());
+		tracker.tick(active, idle, config.alertDelay());
 		if (log.isDebugEnabled())
 		{
 			logChange(player, active);

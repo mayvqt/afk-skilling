@@ -19,6 +19,7 @@ final class AfkOverlay extends Overlay
 	private static final double ALERT_FADE_SECONDS = 0.3;
 	private static final double PULSE_SECONDS = 2.2;
 	private static final double BREATHE_SECONDS = 6;
+	private static final double VISIBLE = 0.002;
 	private static final float[] GLOW_STOPS = {0f, 0.55f, 1f};
 	private static final Color TEXT = new Color(240, 235, 225);
 	private static final Font TITLE_FONT = new Font(Font.SANS_SERIF, Font.PLAIN, 44);
@@ -31,7 +32,6 @@ final class AfkOverlay extends Overlay
 	private double alert;
 	private double text;
 	private long lastNanos;
-	private volatile String skill;
 
 	@Inject
 	AfkOverlay(Client client, AfkSkillingConfig config, AfkTracker tracker)
@@ -47,33 +47,36 @@ final class AfkOverlay extends Overlay
 	@Override
 	public Dimension render(Graphics2D g)
 	{
+		AfkTracker.Phase phase = tracker.phase();
+		if (phase == AfkTracker.Phase.NONE && dim < VISIBLE && alert < VISIBLE && text < VISIBLE)
+		{
+			// Faded out, which is most frames: skip the config reads, and restart the clock so the next
+			// fade doesn't start with a stale time step.
+			lastNanos = 0;
+			return null;
+		}
 		long now = System.nanoTime();
 		double dt = lastNanos == 0 ? 0 : Math.min((now - lastNanos) / 1e9, 0.25);
 		lastNanos = now;
 
-		AfkTracker.Phase phase = tracker.phase();
 		dim = approach(dim, phase == AfkTracker.Phase.AFK ? config.dimOpacity() / 100.0 : 0, dt, DIM_FADE_SECONDS);
 		alert = approach(alert, phase == AfkTracker.Phase.ALERT ? 1 : 0, dt, ALERT_FADE_SECONDS);
 		text = approach(text, phase != AfkTracker.Phase.NONE && config.showActivity() ? 1 : 0, dt, DIM_FADE_SECONDS);
-		if (dim < 0.002 && alert < 0.002 && text < 0.002)
-		{
-			return null;
-		}
 
 		int w = client.getCanvasWidth();
 		int h = client.getCanvasHeight();
-		if (dim >= 0.002)
+		if (dim >= VISIBLE)
 		{
 			g.setColor(new Color(0f, 0f, 0f, (float) dim));
 			g.fillRect(0, 0, w, h);
 		}
 		double seconds = now / 1e9;
-		String skill = this.skill;
-		if (text >= 0.002 && skill != null)
+		String caption = alert > 0.5 ? tracker.alertCaption() : tracker.skill();
+		if (text >= VISIBLE && caption != null)
 		{
-			drawCaption(g, alert > 0.5 ? "Idle" : skill, w, h, seconds);
+			drawCaption(g, caption, w, h, seconds);
 		}
-		if (alert >= 0.002)
+		if (alert >= VISIBLE)
 		{
 			double pulse = 0.5 - 0.5 * Math.cos(2 * Math.PI * seconds / PULSE_SECONDS);
 			double strength = alert * (0.35 + 0.65 * pulse);
@@ -89,12 +92,7 @@ final class AfkOverlay extends Overlay
 		return null;
 	}
 
-	void setSkill(String skill)
-	{
-		this.skill = skill;
-	}
-
-	/** One word, breathing slowly: the skill while AFK, "Idle" while alerting. */
+	/** One word, breathing slowly: the skill while AFK, the reason while alerting. */
 	private void drawCaption(Graphics2D g, String caption, int w, int h, double seconds)
 	{
 		double breathe = 0.8 + 0.2 * Math.sin(2 * Math.PI * seconds / BREATHE_SECONDS);

@@ -1,8 +1,12 @@
 package com.afkskilling;
 
+import javax.annotation.Nullable;
 import javax.inject.Singleton;
 
-/** Per-tick AFK state: dimmed while an activity runs, alerting once the player stands idle after it. */
+/**
+ * Per-tick AFK state: dimmed while an activity runs, alerting once the player stands idle after it, takes
+ * damage or fills their inventory. An alert stays until the user presses a key or clicks.
+ */
 @Singleton
 final class AfkTracker
 {
@@ -16,16 +20,37 @@ final class AfkTracker
 	private Phase phase = Phase.NONE;
 	private int idleTicks;
 	private boolean inputSinceActive;
+	private String skill;
+	private String alertCaption;
 
 	synchronized Phase phase()
 	{
 		return phase;
 	}
 
-	synchronized void tick(boolean active, boolean playerIdle, int alertDelayTicks)
+	/** The last activity's skill; kept after it ends so the caption can fade out. */
+	@Nullable
+	synchronized String skill()
 	{
-		if (active)
+		return skill;
+	}
+
+	/** Why the last alert fired, in one word; kept after it ends so the caption can fade out. */
+	@Nullable
+	synchronized String alertCaption()
+	{
+		return alertCaption;
+	}
+
+	synchronized void tick(@Nullable String activeSkill, boolean playerIdle, int alertDelayTicks)
+	{
+		if (phase == Phase.ALERT)
 		{
+			return;
+		}
+		if (activeSkill != null)
+		{
+			skill = activeSkill;
 			phase = Phase.AFK;
 			idleTicks = 0;
 			inputSinceActive = false;
@@ -46,7 +71,17 @@ final class AfkTracker
 		}
 		else if (++idleTicks >= alertDelayTicks)
 		{
+			alert("Idle");
+		}
+	}
+
+	/** Alerts if the screen is dimmed and the user hasn't already taken over. */
+	synchronized void alert(String caption)
+	{
+		if (phase == Phase.AFK && !inputSinceActive)
+		{
 			phase = Phase.ALERT;
+			alertCaption = caption;
 		}
 	}
 
