@@ -1,5 +1,6 @@
 package com.afkskilling;
 
+import javax.annotation.Nullable;
 import javax.inject.Singleton;
 
 /** Per-tick AFK state: dimmed while an activity runs, alerting once the player stands idle after it. */
@@ -16,16 +17,25 @@ final class AfkTracker
 	private Phase phase = Phase.NONE;
 	private int idleTicks;
 	private boolean inputSinceActive;
+	private String skill;
 
 	synchronized Phase phase()
 	{
 		return phase;
 	}
 
-	synchronized void tick(boolean active, boolean playerIdle, int alertDelayTicks)
+	/** The last activity's skill; kept after it ends so the caption can fade out. */
+	@Nullable
+	synchronized String skill()
 	{
-		if (active)
+		return skill;
+	}
+
+	synchronized void tick(@Nullable String activeSkill, boolean playerIdle, int alertDelayTicks)
+	{
+		if (activeSkill != null)
 		{
+			skill = activeSkill;
 			phase = Phase.AFK;
 			idleTicks = 0;
 			inputSinceActive = false;

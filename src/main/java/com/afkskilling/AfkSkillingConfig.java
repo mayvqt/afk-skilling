@@ -53,17 +53,6 @@ public interface AfkSkillingConfig extends Config
 		return 80;
 	}
 
-	@ConfigItem(
-		keyName = "showActivity",
-		name = "Show activity",
-		description = "Show what you're doing in the middle of the dimmed screen",
-		position = 4
-	)
-	default boolean showActivity()
-	{
-		return true;
-	}
-
 	@Range(min = 1, max = 20)
 	@Units(Units.TICKS)
 	@ConfigItem(
@@ -86,6 +75,17 @@ public interface AfkSkillingConfig extends Config
 	default AlertPalette alertPalette()
 	{
 		return AlertPalette.PASTELS;
+	}
+
+	@ConfigItem(
+		keyName = "showActivity",
+		name = "Show activity",
+		description = "Show what you're doing in the middle of the dimmed screen",
+		position = 4
+	)
+	default boolean showActivity()
+	{
+		return true;
 	}
 
 	@ConfigItem(
