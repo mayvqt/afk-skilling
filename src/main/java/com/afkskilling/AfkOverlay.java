@@ -71,10 +71,10 @@ final class AfkOverlay extends Overlay
 			g.fillRect(0, 0, w, h);
 		}
 		double seconds = now / 1e9;
-		String skill = tracker.skill();
-		if (text >= VISIBLE && skill != null)
+		String caption = alert > 0.5 ? tracker.alertCaption() : tracker.skill();
+		if (text >= VISIBLE && caption != null)
 		{
-			drawCaption(g, alert > 0.5 ? "Idle" : skill, w, h, seconds);
+			drawCaption(g, caption, w, h, seconds);
 		}
 		if (alert >= VISIBLE)
 		{
@@ -92,7 +92,7 @@ final class AfkOverlay extends Overlay
 		return null;
 	}
 
-	/** One word, breathing slowly: the skill while AFK, "Idle" while alerting. */
+	/** One word, breathing slowly: the skill while AFK, the reason while alerting. */
 	private void drawCaption(Graphics2D g, String caption, int w, int h, double seconds)
 	{
 		double breathe = 0.8 + 0.2 * Math.sin(2 * Math.PI * seconds / BREATHE_SECONDS);

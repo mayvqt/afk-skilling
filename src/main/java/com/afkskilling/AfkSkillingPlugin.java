@@ -14,6 +14,9 @@ import net.runelite.api.Player;
 import net.runelite.api.coords.WorldPoint;
 import net.runelite.api.events.GameStateChanged;
 import net.runelite.api.events.GameTick;
+import net.runelite.api.events.HitsplatApplied;
+import net.runelite.api.events.ItemContainerChanged;
+import net.runelite.api.gameval.InventoryID;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.input.KeyListener;
@@ -34,6 +37,7 @@ public class AfkSkillingPlugin extends Plugin
 {
 	// gameval has no constant for "no animation"; the legacy AnimationID.IDLE is deprecated.
 	private static final int NO_ANIMATION = -1;
+	private static final int INVENTORY_SLOTS = 28;
 
 	@Inject
 	private Client client;
@@ -59,6 +63,7 @@ public class AfkSkillingPlugin extends Plugin
 	private List<AfkActivity> activities = List.of();
 	private WorldPoint lastLocation;
 	private String lastDebug;
+	private boolean inventoryFull;
 
 	private final KeyListener keyListener = new KeyListener()
 	{
@@ -119,6 +124,31 @@ public class AfkSkillingPlugin extends Plugin
 			tracker.reset();
 			lastLocation = null;
 		}
+	}
+
+	@Subscribe
+	public void onHitsplatApplied(HitsplatApplied event)
+	{
+		if (event.getActor() == client.getLocalPlayer() && event.getHitsplat().getAmount() > 0)
+		{
+			tracker.alert("Attacked");
+		}
+	}
+
+	@Subscribe
+	public void onItemContainerChanged(ItemContainerChanged event)
+	{
+		if (event.getContainerId() != InventoryID.INV)
+		{
+			return;
+		}
+		// Only on the change to full: Plank Make runs with a full inventory the whole time.
+		boolean full = event.getItemContainer().count() == INVENTORY_SLOTS;
+		if (full && !inventoryFull)
+		{
+			tracker.alert("Full");
+		}
+		inventoryFull = full;
 	}
 
 	@Subscribe
