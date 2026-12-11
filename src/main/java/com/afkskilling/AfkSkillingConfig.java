@@ -113,11 +113,23 @@ public interface AfkSkillingConfig extends Config
 	}
 
 	@ConfigItem(
+		keyName = "fishingEels",
+		name = "Infernal and sacred eels",
+		description = "Eel spots in Mor Ul Rek and Zul-Andra",
+		section = fishing,
+		position = 3
+	)
+	default boolean fishingEels()
+	{
+		return true;
+	}
+
+	@ConfigItem(
 		keyName = "fishingOther",
 		name = "Other fishing",
 		description = "Any other spot. Off by default so power-fishing isn't dimmed and alerted every few seconds",
 		section = fishing,
-		position = 3
+		position = 4
 	)
 	default boolean fishingOther()
 	{
@@ -173,11 +185,23 @@ public interface AfkSkillingConfig extends Config
 	}
 
 	@ConfigItem(
+		keyName = "miningCalcified",
+		name = "Calcified rocks",
+		description = "Mining calcified rocks in the Cam Torum mine, so you know when one depletes",
+		section = mining,
+		position = 5
+	)
+	default boolean miningCalcified()
+	{
+		return true;
+	}
+
+	@ConfigItem(
 		keyName = "miningOther",
 		name = "Other mining",
 		description = "Any other rock. Off by default so power-mining isn't dimmed and alerted every few seconds",
 		section = mining,
-		position = 5
+		position = 6
 	)
 	default boolean miningOther()
 	{
@@ -230,6 +254,42 @@ public interface AfkSkillingConfig extends Config
 	default boolean woodcuttingRedwood()
 	{
 		return true;
+	}
+
+	@ConfigItem(
+		keyName = "woodcuttingInfectedRoot",
+		name = "Infected roots",
+		description = "Cutting infected roots for demon tears in the Ruins of Mokhaiotl",
+		section = woodcutting,
+		position = 5
+	)
+	default boolean woodcuttingInfectedRoot()
+	{
+		return true;
+	}
+
+	@ConfigItem(
+		keyName = "woodcuttingTeak",
+		name = "Teaks",
+		description = "Cutting teak trees. Off by default: without Forestry they fall every few seconds",
+		section = woodcutting,
+		position = 6
+	)
+	default boolean woodcuttingTeak()
+	{
+		return false;
+	}
+
+	@ConfigItem(
+		keyName = "woodcuttingMahogany",
+		name = "Mahoganies",
+		description = "Cutting mahogany trees. Off by default: without Forestry they fall every few seconds",
+		section = woodcutting,
+		position = 7
+	)
+	default boolean woodcuttingMahogany()
+	{
+		return false;
 	}
 
 	@ConfigItem(

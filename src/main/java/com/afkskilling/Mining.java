@@ -107,7 +107,12 @@ final class Mining implements AfkActivity
 		DENSE_ESSENCE(AfkSkillingConfig::miningDenseEssence,
 			ObjectID.ARCEUUS_RUNESTONE_BASE_MINE,
 			ObjectID.ARCEUUS_RUNESTONE_MIDDLE_MINE,
-			ObjectID.ARCEUUS_RUNESTONE_TOP_MINE);
+			ObjectID.ARCEUUS_RUNESTONE_TOP_MINE),
+		CALCIFIED(AfkSkillingConfig::miningCalcified,
+			ObjectID.VARLAMORE_MINING_ROCK,
+			ObjectID.VARLAMORE_MINING_ROCK02,
+			ObjectID.VARLAMORE_MINING_ROCK03,
+			ObjectID.VARLAMORE_MINING_ROCK04);
 
 		private final Predicate<AfkSkillingConfig> enabled;
 		private final Set<Integer> objects;

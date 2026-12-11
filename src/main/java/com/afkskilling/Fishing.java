@@ -10,7 +10,7 @@ import net.runelite.api.gameval.AnimationID;
 import net.runelite.api.gameval.NpcID;
 
 /**
- * Fishing, toggled per spot: anglerfish, karambwans, or any other spot (off by default, so power-fishing
+ * Fishing, toggled per spot: anglerfish, karambwans, eels, or any other spot (off by default, so power-fishing
  * isn't dimmed). The Sailing boat spots are separate NPCs from the shore ones.
  */
 final class Fishing implements AfkActivity
@@ -22,6 +22,10 @@ final class Fishing implements AfkActivity
 	private static final Set<Integer> KARAMBWAN_SPOTS = Set.of(
 		NpcID._0_45_48_KARAMBWAN,
 		NpcID.FISHING_BOAT_KARAMBWANFISH);
+
+	private static final Set<Integer> EEL_SPOTS = Set.of(
+		NpcID.MORULREK_EELS_FISHINGSPOT,
+		NpcID.SNAKEBOSS_FISHINGSPOT);
 
 	private static final Set<String> FISHING_OPTIONS = Set.of(
 		"net", "small net", "big net", "bait", "lure", "cage", "harpoon", "fish", "catch");
@@ -57,6 +61,10 @@ final class Fishing implements AfkActivity
 			if (KARAMBWAN_SPOTS.contains(id))
 			{
 				return config.fishingKarambwans() ? SKILL : null;
+			}
+			if (EEL_SPOTS.contains(id))
+			{
+				return config.fishingEels() ? SKILL : null;
 			}
 		}
 		boolean fishing = FISHING_ANIMATIONS.contains(player.getAnimation()) || isFishingSpot(target);

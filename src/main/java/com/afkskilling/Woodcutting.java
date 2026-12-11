@@ -8,8 +8,9 @@ import net.runelite.api.Player;
 import net.runelite.api.gameval.AnimationID;
 
 /**
- * Woodcutting magic trees, yews, ironwoods and redwoods. Trees are matched by name, since each has dozens of
- * object ids (farming growth stages, Forestry, Woodcutting Guild); other trees are too quick to be AFK.
+ * Woodcutting, toggled per tree; any tree not listed is too quick to be AFK. Trees are matched by name, since
+ * each has dozens of object ids (farming growth stages, Forestry, Woodcutting Guild). Felling axes have their
+ * own animations.
  */
 final class Woodcutting implements AfkActivity
 {
@@ -32,7 +33,19 @@ final class Woodcutting implements AfkActivity
 		AnimationID.HUMAN_WOODCUTTING_TRAILBLAZER_AXE,
 		AnimationID.HUMAN_WOODCUTTING_TRAILBLAZER_AXE_NO_INFERNAL,
 		AnimationID.HUMAN_WOODCUTTING_TRAILBLAZER_RELOADED_AXE,
-		AnimationID.HUMAN_WOODCUTTING_TRAILBLAZER_RELOADED_AXE_NO_INFERNAL);
+		AnimationID.HUMAN_WOODCUTTING_TRAILBLAZER_RELOADED_AXE_NO_INFERNAL,
+		AnimationID.HUMAN_WOODCUTTING_DEMONIC_PACT,
+		AnimationID.FORESTRY_2H_AXE_CHOPPING_BRONZE,
+		AnimationID.FORESTRY_2H_AXE_CHOPPING_IRON,
+		AnimationID.FORESTRY_2H_AXE_CHOPPING_STEEL,
+		AnimationID.FORESTRY_2H_AXE_CHOPPING_BLACK,
+		AnimationID.FORESTRY_2H_AXE_CHOPPING_MITHRIL,
+		AnimationID.FORESTRY_2H_AXE_CHOPPING_ADAMANT,
+		AnimationID.FORESTRY_2H_AXE_CHOPPING_RUNE,
+		AnimationID.FORESTRY_2H_AXE_CHOPPING_DRAGON,
+		AnimationID.FORESTRY_2H_AXE_CHOPPING_CRYSTAL,
+		AnimationID.FORESTRY_2H_AXE_CHOPPING_CRYSTAL_INACTIVE,
+		AnimationID.FORESTRY_2H_AXE_CHOPPING_3A);
 
 	@Override
 	public String detect(Client client, Player player, AfkSkillingConfig config)
@@ -50,7 +63,10 @@ final class Woodcutting implements AfkActivity
 		MAGIC("magic tree", AfkSkillingConfig::woodcuttingMagic),
 		YEW("yew", AfkSkillingConfig::woodcuttingYew),
 		IRONWOOD("ironwood", AfkSkillingConfig::woodcuttingIronwood),
-		REDWOOD("redwood", AfkSkillingConfig::woodcuttingRedwood);
+		REDWOOD("redwood", AfkSkillingConfig::woodcuttingRedwood),
+		INFECTED_ROOT("infected root", AfkSkillingConfig::woodcuttingInfectedRoot),
+		TEAK("teak", AfkSkillingConfig::woodcuttingTeak),
+		MAHOGANY("mahogany", AfkSkillingConfig::woodcuttingMahogany);
 
 		private final String name;
 		private final Predicate<AfkSkillingConfig> enabled;
