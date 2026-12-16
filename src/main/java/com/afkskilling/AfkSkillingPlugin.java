@@ -9,6 +9,7 @@ import lombok.extern.slf4j.Slf4j;
 import net.runelite.api.Actor;
 import net.runelite.api.Client;
 import net.runelite.api.GameState;
+import net.runelite.api.ItemContainer;
 import net.runelite.api.NPC;
 import net.runelite.api.Player;
 import net.runelite.api.coords.WorldPoint;
@@ -17,6 +18,7 @@ import net.runelite.api.events.GameTick;
 import net.runelite.api.events.HitsplatApplied;
 import net.runelite.api.events.ItemContainerChanged;
 import net.runelite.api.gameval.InventoryID;
+import net.runelite.client.callback.ClientThread;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.input.KeyListener;
@@ -41,6 +43,9 @@ public class AfkSkillingPlugin extends Plugin
 
 	@Inject
 	private Client client;
+
+	@Inject
+	private ClientThread clientThread;
 
 	@Inject
 	private AfkSkillingConfig config;
@@ -101,6 +106,12 @@ public class AfkSkillingPlugin extends Plugin
 		activities = List.of(
 			new Fishing(), new Mining(), new Woodcutting(), new Salvaging(), new GemstoneCrab(),
 			Repeating.plankMake(), Repeating.campfire());
+		// Without this, enabling the plugin mid Plank Make reads the next inventory change as newly full.
+		clientThread.invoke(() ->
+		{
+			ItemContainer inventory = client.getItemContainer(InventoryID.INV);
+			inventoryFull = inventory != null && inventory.count() == INVENTORY_SLOTS;
+		});
 		overlayManager.add(overlay);
 		keyManager.registerKeyListener(keyListener);
 		mouseManager.registerMouseListener(mouseListener);

@@ -67,8 +67,11 @@ final class Fishing implements AfkActivity
 				return config.fishingEels() ? SKILL : null;
 			}
 		}
-		boolean fishing = FISHING_ANIMATIONS.contains(player.getAnimation()) || isFishingSpot(target);
-		return fishing && config.fishingOther() ? SKILL : null;
+		if (!config.fishingOther())
+		{
+			return null;
+		}
+		return FISHING_ANIMATIONS.contains(player.getAnimation()) || isFishingSpot(target) ? SKILL : null;
 	}
 
 	private static boolean isFishingSpot(Actor target)
