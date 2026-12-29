@@ -89,6 +89,30 @@ public interface AfkSkillingConfig extends Config
 	}
 
 	@ConfigItem(
+		keyName = "missedMessages",
+		name = "Missed messages",
+		description = "Show private messages that arrive while the screen is dimmed or glowing, until you press a key or click",
+		position = 5
+	)
+	default boolean missedMessages()
+	{
+		return true;
+	}
+
+	@Range(max = 60)
+	@Units(Units.SECONDS)
+	@ConfigItem(
+		keyName = "liftSeconds",
+		name = "Lift dim on input",
+		description = "How long the dim stays away after your last key press or click. 0 keeps the screen dimmed",
+		position = 6
+	)
+	default int liftSeconds()
+	{
+		return 8;
+	}
+
+	@ConfigItem(
 		keyName = "fishingAnglers",
 		name = "Anglerfish",
 		description = "Anglerfish spots, on shore and from a boat",
