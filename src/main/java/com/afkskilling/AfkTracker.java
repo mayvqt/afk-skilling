@@ -1,11 +1,13 @@
 package com.afkskilling;
 
+import java.util.concurrent.TimeUnit;
 import javax.annotation.Nullable;
 import javax.inject.Singleton;
 
 /**
  * Per-tick AFK state: dimmed while an activity runs, alerting once the player stands idle after it, takes
- * damage or fills their inventory. An alert stays until the user presses a key or clicks.
+ * damage or fills their inventory. An alert stays until the user presses a key or clicks; while dimmed, the
+ * same input lifts the dim for a moment so they can look around or type.
  */
 @Singleton
 final class AfkTracker
@@ -20,12 +22,24 @@ final class AfkTracker
 	private Phase phase = Phase.NONE;
 	private int idleTicks;
 	private boolean inputSinceActive;
+	private boolean lifted;
+	private long liftedUntilNanos;
 	private String skill;
 	private String alertCaption;
 
 	synchronized Phase phase()
 	{
 		return phase;
+	}
+
+	/** AFK with the screen dark, so not while input has lifted the dim. */
+	synchronized boolean dimmed()
+	{
+		if (lifted && System.nanoTime() - liftedUntilNanos >= 0)
+		{
+			lifted = false;
+		}
+		return phase == Phase.AFK && !lifted;
 	}
 
 	/** The last activity's skill; kept after it ends so the caption can fade out. */
@@ -51,6 +65,10 @@ final class AfkTracker
 		if (activeSkill != null)
 		{
 			skill = activeSkill;
+			if (phase == Phase.NONE)
+			{
+				lifted = false;
+			}
 			phase = Phase.AFK;
 			idleTicks = 0;
 			inputSinceActive = false;
@@ -85,10 +103,15 @@ final class AfkTracker
 		}
 	}
 
-	/** A key press or click: the user is at the keyboard. */
-	synchronized void userInput()
+	/** A key press or click: the user is at the keyboard. Each one restarts the lift, so typing keeps it up. */
+	synchronized void userInput(int liftSeconds)
 	{
 		inputSinceActive = true;
+		if (phase == Phase.AFK && liftSeconds > 0)
+		{
+			lifted = true;
+			liftedUntilNanos = System.nanoTime() + TimeUnit.SECONDS.toNanos(liftSeconds);
+		}
 		if (phase == Phase.ALERT)
 		{
 			phase = Phase.NONE;

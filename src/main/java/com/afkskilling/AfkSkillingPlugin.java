@@ -7,12 +7,14 @@ import java.util.List;
 import javax.inject.Inject;
 import lombok.extern.slf4j.Slf4j;
 import net.runelite.api.Actor;
+import net.runelite.api.ChatMessageType;
 import net.runelite.api.Client;
 import net.runelite.api.GameState;
 import net.runelite.api.ItemContainer;
 import net.runelite.api.NPC;
 import net.runelite.api.Player;
 import net.runelite.api.coords.WorldPoint;
+import net.runelite.api.events.ChatMessage;
 import net.runelite.api.events.GameStateChanged;
 import net.runelite.api.events.GameTick;
 import net.runelite.api.events.HitsplatApplied;
@@ -28,6 +30,7 @@ import net.runelite.client.input.MouseManager;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
 import net.runelite.client.ui.overlay.OverlayManager;
+import net.runelite.client.util.Text;
 
 @Slf4j
 @PluginDescriptor(
@@ -54,6 +57,9 @@ public class AfkSkillingPlugin extends Plugin
 	private AfkTracker tracker;
 
 	@Inject
+	private MissedMessages missedMessages;
+
+	@Inject
 	private AfkOverlay overlay;
 
 	@Inject
@@ -75,7 +81,7 @@ public class AfkSkillingPlugin extends Plugin
 		@Override
 		public void keyPressed(KeyEvent e)
 		{
-			tracker.userInput();
+			userInput();
 		}
 
 		@Override
@@ -94,10 +100,16 @@ public class AfkSkillingPlugin extends Plugin
 		@Override
 		public MouseEvent mousePressed(MouseEvent e)
 		{
-			tracker.userInput();
+			userInput();
 			return e;
 		}
 	};
+
+	private void userInput()
+	{
+		tracker.userInput(config.liftSeconds());
+		missedMessages.clear();
+	}
 
 	@Override
 	protected void startUp()
@@ -124,6 +136,7 @@ public class AfkSkillingPlugin extends Plugin
 		keyManager.unregisterKeyListener(keyListener);
 		mouseManager.unregisterMouseListener(mouseListener);
 		tracker.reset();
+		missedMessages.clear();
 		lastLocation = null;
 	}
 
@@ -133,7 +146,24 @@ public class AfkSkillingPlugin extends Plugin
 		if (event.getGameState() != GameState.LOGGED_IN)
 		{
 			tracker.reset();
+			missedMessages.clear();
 			lastLocation = null;
+		}
+	}
+
+	@Subscribe
+	public void onChatMessage(ChatMessage event)
+	{
+		ChatMessageType type = event.getType();
+		if ((type != ChatMessageType.PRIVATECHAT && type != ChatMessageType.MODPRIVATECHAT) || !config.missedMessages())
+		{
+			return;
+		}
+		if (tracker.dimmed() || tracker.phase() == AfkTracker.Phase.ALERT)
+		{
+			missedMessages.add(
+				Text.toJagexName(Text.removeTags(event.getName())),
+				Text.unescapeJagex(Text.removeFormattingTags(event.getMessage())));
 		}
 	}
 
