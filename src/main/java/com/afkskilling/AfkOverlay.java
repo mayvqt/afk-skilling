@@ -95,7 +95,7 @@ final class AfkOverlay extends Overlay
 		{
 			drawCaption(g, w, h, seconds);
 		}
-		cards.render(g, missedMessages.list(), config.alertPalette(), w, h, h / 2 + CARDS_BELOW_CENTRE, now, dt);
+		cards.render(g, missedMessages.list(), w, h, h / 2 + CARDS_BELOW_CENTRE, now, dt);
 		g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, shapeAa);
 		g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, textAa);
 		if (alert >= Ease.VISIBLE)
