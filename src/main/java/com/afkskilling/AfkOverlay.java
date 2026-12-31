@@ -74,10 +74,12 @@ final class AfkOverlay extends Overlay
 		double dt = lastNanos == 0 ? 0 : Math.min((now - lastNanos) / 1e9, 0.25);
 		lastNanos = now;
 
+		double fade = dimmed ? DIM_FADE_SECONDS : LIFT_FADE_SECONDS;
+		AlertPalette palette = config.alertPalette();
 		updateCaption(dimmed, alerting, dt);
-		dim = Ease.approach(dim, dimmed ? config.dimOpacity() / 100.0 : 0, dt, dimmed ? DIM_FADE_SECONDS : LIFT_FADE_SECONDS);
+		dim = Ease.approach(dim, dimmed ? config.dimOpacity() / 100.0 : 0, dt, fade);
 		alert = Ease.approach(alert, alerting ? 1 : 0, dt, ALERT_FADE_SECONDS);
-		text = Ease.approach(text, (dimmed || alerting) && config.showActivity() ? 1 : 0, dt, dimmed ? DIM_FADE_SECONDS : LIFT_FADE_SECONDS);
+		text = Ease.approach(text, (dimmed || alerting) && config.showActivity() ? 1 : 0, dt, fade);
 
 		int w = client.getCanvasWidth();
 		int h = client.getCanvasHeight();
@@ -93,7 +95,7 @@ final class AfkOverlay extends Overlay
 		g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
 		if (text >= Ease.VISIBLE && caption != null)
 		{
-			drawCaption(g, w, h, seconds);
+			drawCaption(g, w, h, seconds, palette.at(seconds));
 		}
 		cards.render(g, missedMessages.list(), w, h, h / 2 + CARDS_BELOW_CENTRE, now, dt);
 		g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, shapeAa);
@@ -102,7 +104,7 @@ final class AfkOverlay extends Overlay
 		{
 			double pulse = 0.5 - 0.5 * Math.cos(2 * Math.PI * seconds / PULSE_SECONDS);
 			double strength = alert * (0.35 + 0.65 * pulse);
-			Color c = config.alertPalette().at(seconds);
+			Color c = palette.at(seconds);
 			float radius = (float) Math.hypot(w, h) / 2;
 			g.setPaint(new RadialGradientPaint(w / 2f, h / 2f, Math.max(radius, 1), GLOW_STOPS, new Color[]{
 				Ease.withAlpha(c, strength * 0.12),
@@ -131,12 +133,12 @@ final class AfkOverlay extends Overlay
 	}
 
 	/** One word over a short accent line, breathing slowly: the skill while AFK, the reason while alerting. */
-	private void drawCaption(Graphics2D g, int w, int h, double seconds)
+	private void drawCaption(Graphics2D g, int w, int h, double seconds, Color accent)
 	{
 		double breathe = 0.8 + 0.2 * Math.sin(2 * Math.PI * seconds / BREATHE_SECONDS);
 		double alpha = text * captionFade * breathe * 0.9;
 		drawCentred(g, TITLE_FONT, caption, w / 2, h / 2, alpha);
-		g.setColor(Ease.withAlpha(config.alertPalette().at(seconds), alpha * 0.8));
+		g.setColor(Ease.withAlpha(accent, alpha * 0.8));
 		g.fill(new RoundRectangle2D.Double((w - LINE_WIDTH) / 2.0, h / 2.0 + 20, LINE_WIDTH, 2, 2, 2));
 	}
 
