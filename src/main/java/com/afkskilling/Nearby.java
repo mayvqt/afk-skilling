@@ -10,8 +10,8 @@ import net.runelite.api.WorldView;
 import net.runelite.api.coords.LocalPoint;
 
 /**
- * Finds what the player is working on from the objects on the 3x3 tiles around them (on their plane and below). Objects aren't
- * interaction targets, and a multi-tile object sits on every tile it covers, so the 3x3 is enough.
+ * Finds what the player is working on from the objects on the 3x3 tiles around them, on their plane and below.
+ * Objects aren't interaction targets, and a multi-tile object sits on every tile it covers, so the 3x3 is enough.
  */
 final class Nearby
 {

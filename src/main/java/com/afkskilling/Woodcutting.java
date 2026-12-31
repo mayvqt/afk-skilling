@@ -1,5 +1,6 @@
 package com.afkskilling;
 
+import java.util.Locale;
 import java.util.Set;
 import java.util.function.Predicate;
 import net.runelite.api.Client;
@@ -91,7 +92,7 @@ final class Woodcutting implements AfkActivity
 		{
 			return null;
 		}
-		name = name.toLowerCase();
+		name = name.toLowerCase(Locale.ROOT);
 		for (Tree tree : Tree.values())
 		{
 			if (name.startsWith(tree.name))

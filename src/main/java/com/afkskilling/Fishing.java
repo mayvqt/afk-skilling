@@ -1,5 +1,6 @@
 package com.afkskilling;
 
+import java.util.Locale;
 import java.util.Set;
 import net.runelite.api.Actor;
 import net.runelite.api.Client;
@@ -81,7 +82,7 @@ final class Fishing implements AfkActivity
 			return false;
 		}
 		String name = target.getName();
-		if (name != null && name.toLowerCase().contains("fishing spot"))
+		if (name != null && name.toLowerCase(Locale.ROOT).contains("fishing spot"))
 		{
 			return true;
 		}
@@ -92,7 +93,7 @@ final class Fishing implements AfkActivity
 		}
 		for (String action : composition.getActions())
 		{
-			if (action != null && FISHING_OPTIONS.contains(action.toLowerCase()))
+			if (action != null && FISHING_OPTIONS.contains(action.toLowerCase(Locale.ROOT)))
 			{
 				return true;
 			}
