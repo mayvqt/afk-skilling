@@ -2,60 +2,55 @@ package com.afkskilling;
 
 import java.awt.Color;
 import java.awt.Font;
+import java.awt.FontMetrics;
 import java.awt.Graphics2D;
-import java.awt.font.FontRenderContext;
-import java.awt.font.LineBreakMeasurer;
-import java.awt.font.TextAttribute;
-import java.awt.font.TextLayout;
 import java.awt.geom.RoundRectangle2D;
-import java.text.AttributedString;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
-/**
- * The newest missed messages as a stack of soft cards that slide in and fade out together. Messages in a row
- * from one sender share the title on the newest.
- */
+/** The newest missed messages as a stack of soft one-line cards that slide in and fade out together. */
 final class MessageCards
 {
-	private static final int MAX_CARDS = 12;
-	private static final int WIDTH = 320;
-	private static final int PADDING = 15;
-	private static final int GAP = 4;
+	private static final int MAX_CARDS = 15;
+	private static final int PADDING = 10;
+	private static final int GAP = 3;
 	private static final int ARC = 10;
-	private static final int SENDER_BASELINE = 17;
-	private static final int TEXT_BASELINE = 34;
-	private static final int UNTITLED_BASELINE = 18;
-	private static final int LINE_HEIGHT = 16;
-	private static final int BOTTOM = 9;
+	private static final int HEIGHT = 24;
+	private static final int BASELINE = 16;
 	private static final int MORE_HEIGHT = 16;
 	private static final double FADE_SECONDS = 0.6;
 	private static final double SLIDE_SECONDS = 0.7;
 	private static final double SLIDE_PIXELS = 14;
-	private static final double OLDER_FADE = 0.94;
+	private static final double OLDER_FADE = 0.95;
+	private static final float HUE_STEP = 0.618034f;
 	private static final Color CARD = new Color(28, 26, 36);
-	private static final Font SENDER_FONT = new Font(Font.SANS_SERIF, Font.BOLD, 12);
+	private static final Font SENDER_FONT = new Font(Font.SANS_SERIF, Font.BOLD, 13);
 	private static final Font TEXT_FONT = new Font(Font.SANS_SERIF, Font.PLAIN, 13);
 	private static final Font SMALL_FONT = new Font(Font.SANS_SERIF, Font.PLAIN, 11);
 
 	private static final class Card
 	{
-		private final MissedMessages.Message message;
-		private final boolean titled;
-		private final List<TextLayout> lines;
-		private final int textBaseline;
-		private final int height;
+		private final String sender;
+		private final String text;
+		private final Color colour;
+		private final long receivedNanos;
+		private final int senderWidth;
+		private final int width;
 
-		private Card(MissedMessages.Message message, boolean titled, FontRenderContext context)
+		private Card(MissedMessages.Message message, Color colour, FontMetrics senderMetrics, FontMetrics textMetrics)
 		{
-			this.message = message;
-			this.titled = titled;
-			textBaseline = titled ? TEXT_BASELINE : UNTITLED_BASELINE;
-			lines = wrap(message.getText(), context);
-			height = textBaseline + LINE_HEIGHT * Math.max(0, lines.size() - 1) + BOTTOM;
+			sender = message.getSender() + ": ";
+			text = message.getText();
+			this.colour = colour;
+			receivedNanos = message.getReceivedNanos();
+			senderWidth = senderMetrics.stringWidth(sender);
+			width = senderWidth + textMetrics.stringWidth(text) + 2 * PADDING;
 		}
 	}
 
+	private final Map<String, Color> senderColours = new HashMap<>();
 	private List<MissedMessages.Message> source = List.of();
 	private List<Card> cards = List.of();
 	private double alpha;
@@ -65,36 +60,35 @@ final class MessageCards
 		return alpha >= Ease.VISIBLE;
 	}
 
-	void render(Graphics2D g, List<MissedMessages.Message> messages, AlertPalette palette,
+	void render(Graphics2D g, List<MissedMessages.Message> messages,
 		int canvasWidth, int canvasHeight, int top, long now, double dt)
 	{
 		alpha = Ease.approach(alpha, messages.isEmpty() ? 0 : 1, dt, FADE_SECONDS);
 		// Once cleared, the old cards stay until they have faded out.
 		if (messages != source && !messages.isEmpty())
 		{
-			layOut(messages, g.getFontRenderContext());
+			layOut(g, messages);
 		}
 		if (!isVisible())
 		{
 			return;
 		}
 
-		int x = (canvasWidth - WIDTH) / 2;
 		double y = top;
 		double strength = alpha;
 		int shown = 0;
 		for (Card card : cards)
 		{
-			if (y + card.height + MORE_HEIGHT > canvasHeight)
+			if (y + HEIGHT + MORE_HEIGHT > canvasHeight)
 			{
 				break;
 			}
 			shown++;
-			double age = (now - card.message.getReceivedNanos()) / 1e9;
+			double age = (now - card.receivedNanos) / 1e9;
 			double appear = Ease.approach(0, 1, Math.max(age, 0), SLIDE_SECONDS);
-			drawCard(g, card, palette, x, y - (1 - appear) * SLIDE_PIXELS, age, strength * appear);
+			drawCard(g, card, (canvasWidth - card.width) / 2, y - (1 - appear) * SLIDE_PIXELS, strength * appear);
 			// A new card pushes the older ones down as it slides in.
-			y += (card.height + GAP) * appear;
+			y += (HEIGHT + GAP) * appear;
 			strength *= OLDER_FADE;
 		}
 		int hidden = source.size() - shown;
@@ -107,77 +101,41 @@ final class MessageCards
 		}
 	}
 
-	private void layOut(List<MissedMessages.Message> messages, FontRenderContext context)
+	private void layOut(Graphics2D g, List<MissedMessages.Message> messages)
 	{
 		source = messages;
 		cards = new ArrayList<>();
-		String above = null;
+		FontMetrics senderMetrics = g.getFontMetrics(SENDER_FONT);
+		FontMetrics textMetrics = g.getFontMetrics(TEXT_FONT);
 		for (MissedMessages.Message message : messages.subList(0, Math.min(MAX_CARDS, messages.size())))
 		{
-			cards.add(new Card(message, !message.getSender().equals(above), context));
-			above = message.getSender();
+			cards.add(new Card(message, senderColour(message.getSender()), senderMetrics, textMetrics));
 		}
 	}
 
-	private static void drawCard(Graphics2D g, Card card, AlertPalette palette, int x, double y, double age, double alpha)
+	/** A pastel per person. Golden-ratio hue steps never repeat and keep neighbours far apart, unlike hashing the name. */
+	private Color senderColour(String sender)
 	{
-		String sender = card.message.getSender();
-		// Any fixed point in the palette will do, as long as a sender always gets the same one.
-		Color accent = palette.at(Math.floorMod(sender.hashCode(), 20));
+		Color colour = senderColours.get(sender);
+		if (colour == null)
+		{
+			colour = Color.getHSBColor(0.72f + senderColours.size() * HUE_STEP, 0.38f, 1f);
+			senderColours.put(sender, colour);
+		}
+		return colour;
+	}
 
-		RoundRectangle2D shape = new RoundRectangle2D.Double(x, y, WIDTH, card.height, ARC, ARC);
+	private static void drawCard(Graphics2D g, Card card, int x, double y, double alpha)
+	{
 		g.setColor(Ease.withAlpha(CARD, alpha * 0.8));
-		g.fill(shape);
-		g.setColor(Ease.withAlpha(accent, alpha * 0.25));
-		g.draw(shape);
-		g.setColor(Ease.withAlpha(accent, alpha * 0.9));
-		g.fill(new RoundRectangle2D.Double(x + 7, y + 8, 2, card.height - 16, 2, 2));
+		g.fill(new RoundRectangle2D.Double(x, y, card.width, HEIGHT, ARC, ARC));
 
-		if (card.titled)
-		{
-			g.setFont(SENDER_FONT);
-			g.drawString(sender, x + PADDING, (float) y + SENDER_BASELINE);
-
-			String when = when(age);
-			g.setFont(SMALL_FONT);
-			g.setColor(Ease.withAlpha(AfkOverlay.TEXT, alpha * 0.5));
-			g.drawString(when, x + WIDTH - PADDING - g.getFontMetrics().stringWidth(when), (float) y + SENDER_BASELINE);
-		}
-
+		float baseline = (float) y + BASELINE;
+		g.setFont(SENDER_FONT);
+		g.setColor(Ease.withAlpha(card.colour, alpha));
+		g.drawString(card.sender, x + PADDING, baseline);
+		g.setFont(TEXT_FONT);
 		g.setColor(Ease.withAlpha(AfkOverlay.TEXT, alpha * 0.92));
-		float baseline = (float) y + card.textBaseline;
-		for (TextLayout line : card.lines)
-		{
-			line.draw(g, x + PADDING, baseline);
-			baseline += LINE_HEIGHT;
-		}
-	}
-
-	private static String when(double ageSeconds)
-	{
-		int minutes = (int) (ageSeconds / 60);
-		if (minutes < 1)
-		{
-			return "now";
-		}
-		return minutes < 60 ? minutes + "m" : minutes / 60 + "h";
-	}
-
-	private static List<TextLayout> wrap(String text, FontRenderContext context)
-	{
-		List<TextLayout> lines = new ArrayList<>();
-		if (text.isEmpty())
-		{
-			// LineBreakMeasurer throws on empty text.
-			return lines;
-		}
-		AttributedString attributed = new AttributedString(text);
-		attributed.addAttribute(TextAttribute.FONT, TEXT_FONT);
-		LineBreakMeasurer measurer = new LineBreakMeasurer(attributed.getIterator(), context);
-		while (measurer.getPosition() < text.length())
-		{
-			lines.add(measurer.nextLayout(WIDTH - 2 * PADDING));
-		}
-		return lines;
+		g.drawString(card.text, x + PADDING + card.senderWidth, baseline);
 	}
 }
