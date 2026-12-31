@@ -113,6 +113,17 @@ public interface AfkSkillingConfig extends Config
 	}
 
 	@ConfigItem(
+		keyName = "logoutWarning",
+		name = "Logout warning",
+		description = "Glow 30 seconds before the game logs you out for being idle",
+		position = 7
+	)
+	default boolean logoutWarning()
+	{
+		return true;
+	}
+
+	@ConfigItem(
 		keyName = "fishingAnglers",
 		name = "Anglerfish",
 		description = "Anglerfish spots, on shore and from a boat",
