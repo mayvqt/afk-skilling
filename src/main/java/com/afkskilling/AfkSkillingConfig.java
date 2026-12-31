@@ -397,13 +397,13 @@ public interface AfkSkillingConfig extends Config
 	@ConfigItem(
 		keyName = "cooking",
 		name = "Cooking",
-		description = "Cooking on a range or fire. Off by default",
+		description = "Cooking on a range or fire",
 		section = processing,
 		position = 1
 	)
 	default boolean cooking()
 	{
-		return false;
+		return true;
 	}
 
 	@ConfigItem(
@@ -433,37 +433,37 @@ public interface AfkSkillingConfig extends Config
 	@ConfigItem(
 		keyName = "glassblowing",
 		name = "Glassblowing",
-		description = "Blowing molten glass",
+		description = "Blowing molten glass. Off by default: an inventory takes under a minute",
 		section = processing,
 		position = 4
 	)
 	default boolean glassblowing()
 	{
-		return true;
+		return false;
 	}
 
 	@ConfigItem(
 		keyName = "spinning",
 		name = "Spinning",
-		description = "Using a spinning wheel",
+		description = "Using a spinning wheel. Off by default: an inventory takes under a minute",
 		section = processing,
 		position = 5
 	)
 	default boolean spinning()
 	{
-		return true;
+		return false;
 	}
 
 	@ConfigItem(
 		keyName = "bowCutting",
 		name = "Bow cutting",
-		description = "Cutting logs with a knife",
+		description = "Cutting logs with a knife. Off by default: an inventory takes under a minute",
 		section = processing,
 		position = 6
 	)
 	default boolean bowCutting()
 	{
-		return true;
+		return false;
 	}
 
 	@ConfigItem(
