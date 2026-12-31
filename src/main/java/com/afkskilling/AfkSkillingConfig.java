@@ -421,13 +421,13 @@ public interface AfkSkillingConfig extends Config
 	@ConfigItem(
 		keyName = "anvil",
 		name = "Anvil",
-		description = "Smithing at an anvil. Off by default: items that use several bars finish in seconds",
+		description = "Smithing at an anvil. Turn off if you make platebodies and such, which finish in seconds",
 		section = processing,
 		position = 3
 	)
 	default boolean anvil()
 	{
-		return false;
+		return true;
 	}
 
 	@ConfigItem(
