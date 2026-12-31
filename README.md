@@ -12,6 +12,8 @@ Dims your screen while you AFK, then glows when you need to come back.
 
 It keeps pulsing until you click or press a key.
 
+![The glow when you go idle](idle.png)
+
 **Works with**
 - **Fishing:** anglers, karambwans, infernal and sacred eels
 - **Mining:** shooting stars, Motherlode, amethyst, dense essence, calcified rocks
