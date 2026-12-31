@@ -1,10 +1,8 @@
 package com.afkskilling;
 
-import java.util.Locale;
 import java.util.Set;
 import java.util.function.Predicate;
 import net.runelite.api.Client;
-import net.runelite.api.ObjectComposition;
 import net.runelite.api.Player;
 import net.runelite.api.gameval.AnimationID;
 
@@ -65,6 +63,10 @@ final class Woodcutting implements AfkActivity
 		YEW("yew", AfkSkillingConfig::woodcuttingYew),
 		IRONWOOD("ironwood", AfkSkillingConfig::woodcuttingIronwood),
 		REDWOOD("redwood", AfkSkillingConfig::woodcuttingRedwood),
+		CAMPHOR("camphor", AfkSkillingConfig::woodcuttingCamphor),
+		ROSEWOOD("rosewood", AfkSkillingConfig::woodcuttingRosewood),
+		ARCTIC_PINE("arctic pine", AfkSkillingConfig::woodcuttingArcticPine),
+		BLISTERWOOD("blisterwood", AfkSkillingConfig::woodcuttingBlisterwood),
 		INFECTED_ROOT("infected root", AfkSkillingConfig::woodcuttingInfectedRoot),
 		TEAK("teak", AfkSkillingConfig::woodcuttingTeak),
 		MAHOGANY("mahogany", AfkSkillingConfig::woodcuttingMahogany);
@@ -81,18 +83,7 @@ final class Woodcutting implements AfkActivity
 
 	private static Tree tree(Client client, int objectId)
 	{
-		ObjectComposition composition = client.getObjectDefinition(objectId);
-		// Farming patch trees are multilocs: the base object is the patch, the grown tree is its impostor.
-		if (composition != null && composition.getImpostorIds() != null)
-		{
-			composition = composition.getImpostor();
-		}
-		String name = composition == null ? null : composition.getName();
-		if (name == null)
-		{
-			return null;
-		}
-		name = name.toLowerCase(Locale.ROOT);
+		String name = Nearby.name(client, objectId);
 		for (Tree tree : Tree.values())
 		{
 			if (name.startsWith(tree.name))

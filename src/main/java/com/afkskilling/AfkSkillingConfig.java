@@ -34,9 +34,16 @@ public interface AfkSkillingConfig extends Config
 	String woodcutting = "woodcutting";
 
 	@ConfigSection(
+		name = "Processing",
+		description = "Working through an inventory; dims the screen and alerts when it's done",
+		position = 13
+	)
+	String processing = "processing";
+
+	@ConfigSection(
 		name = "Other activities",
 		description = "Other AFK activities that dim the screen and alert when they stop",
-		position = 13
+		position = 14
 	)
 	String other = "other";
 
@@ -244,6 +251,18 @@ public interface AfkSkillingConfig extends Config
 	}
 
 	@ConfigItem(
+		keyName = "miningDaeyalt",
+		name = "Daeyalt essence",
+		description = "Mining daeyalt in Darkmeyer; alerts when the active rock moves",
+		section = mining,
+		position = 7
+	)
+	default boolean miningDaeyalt()
+	{
+		return true;
+	}
+
+	@ConfigItem(
 		keyName = "woodcuttingMagic",
 		name = "Magic trees",
 		description = "Cutting magic trees",
@@ -325,6 +344,150 @@ public interface AfkSkillingConfig extends Config
 	default boolean woodcuttingMahogany()
 	{
 		return false;
+	}
+
+	@ConfigItem(
+		keyName = "woodcuttingCamphor",
+		name = "Camphors",
+		description = "Cutting camphor trees",
+		section = woodcutting,
+		position = 8
+	)
+	default boolean woodcuttingCamphor()
+	{
+		return true;
+	}
+
+	@ConfigItem(
+		keyName = "woodcuttingRosewood",
+		name = "Rosewoods",
+		description = "Cutting rosewood trees",
+		section = woodcutting,
+		position = 9
+	)
+	default boolean woodcuttingRosewood()
+	{
+		return true;
+	}
+
+	@ConfigItem(
+		keyName = "woodcuttingArcticPine",
+		name = "Arctic pines",
+		description = "Cutting arctic pine trees",
+		section = woodcutting,
+		position = 10
+	)
+	default boolean woodcuttingArcticPine()
+	{
+		return true;
+	}
+
+	@ConfigItem(
+		keyName = "woodcuttingBlisterwood",
+		name = "Blisterwood",
+		description = "Cutting the blisterwood tree in Darkmeyer",
+		section = woodcutting,
+		position = 11
+	)
+	default boolean woodcuttingBlisterwood()
+	{
+		return true;
+	}
+
+	@ConfigItem(
+		keyName = "cooking",
+		name = "Cooking",
+		description = "Cooking on a range or fire",
+		section = processing,
+		position = 1
+	)
+	default boolean cooking()
+	{
+		return true;
+	}
+
+	@ConfigItem(
+		keyName = "furnace",
+		name = "Furnace",
+		description = "Smelting bars, cannonballs and jewellery",
+		section = processing,
+		position = 2
+	)
+	default boolean furnace()
+	{
+		return true;
+	}
+
+	@ConfigItem(
+		keyName = "anvil",
+		name = "Anvil",
+		description = "Smithing at an anvil. Off by default: items that use several bars finish in seconds",
+		section = processing,
+		position = 3
+	)
+	default boolean anvil()
+	{
+		return false;
+	}
+
+	@ConfigItem(
+		keyName = "glassblowing",
+		name = "Glassblowing",
+		description = "Blowing molten glass",
+		section = processing,
+		position = 4
+	)
+	default boolean glassblowing()
+	{
+		return true;
+	}
+
+	@ConfigItem(
+		keyName = "spinning",
+		name = "Spinning",
+		description = "Using a spinning wheel",
+		section = processing,
+		position = 5
+	)
+	default boolean spinning()
+	{
+		return true;
+	}
+
+	@ConfigItem(
+		keyName = "bowCutting",
+		name = "Bow cutting",
+		description = "Cutting logs with a knife",
+		section = processing,
+		position = 6
+	)
+	default boolean bowCutting()
+	{
+		return true;
+	}
+
+	@ConfigItem(
+		keyName = "altarBones",
+		name = "Altar bones",
+		description = "Offering bones on an altar",
+		section = processing,
+		position = 7
+	)
+	default boolean altarBones()
+	{
+		return true;
+	}
+
+	@ConfigItem(
+		keyName = "libationBowl",
+		name = "Libation bowl",
+		description = "Sacrificing blessed bone shards at the Teomat",
+		section = processing,
+		position = 8
+	)
+	default boolean libationBowl()
+	{
+		return true;
 	}
 
 	@ConfigItem(

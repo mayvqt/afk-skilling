@@ -16,11 +16,12 @@ It keeps pulsing until you click or press a key.
 
 **Works with**
 - **Fishing:** anglers, karambwans, infernal and sacred eels
-- **Mining:** shooting stars, Motherlode, amethyst, dense essence, calcified rocks
-- **Woodcutting:** magics, yews, redwoods, ironwoods, infected roots, teaks, mahoganies
+- **Mining:** shooting stars, Motherlode, amethyst, dense essence, daeyalt, calcified rocks
+- **Woodcutting:** magics, yews, redwoods, ironwoods, camphors, rosewoods, arctic pines, blisterwood, infected roots, teaks, mahoganies
+- **Processing:** cooking, furnace, anvil, glassblowing, spinning, bow cutting, altar bones, libation bowl
 - **Other:** salvaging, Gemstone Crab, Plank Make, campfires
 
-Everything has its own toggle. Teaks, mahoganies and all other fishing and mining spots are off by default, so power-skilling doesn't set it off every few seconds.
+Everything has its own toggle. Teaks, mahoganies, the anvil and all other fishing and mining spots are off by default, so power-skilling doesn't set it off every few seconds.
 
 **Missed DMs** show up on the dimmed screen. Click or press a key to clear them.
 
