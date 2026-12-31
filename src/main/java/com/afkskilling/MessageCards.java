@@ -74,30 +74,27 @@ final class MessageCards
 			return;
 		}
 
-		double y = top;
-		double strength = alpha;
-		int shown = 0;
-		for (Card card : cards)
-		{
-			if (y + HEIGHT + MORE_HEIGHT > canvasHeight)
-			{
-				break;
-			}
-			shown++;
-			double age = (now - card.receivedNanos) / 1e9;
-			double appear = Ease.approach(0, 1, Math.max(age, 0), SLIDE_SECONDS);
-			drawCard(g, card, (canvasWidth - card.width) / 2, y - (1 - appear) * SLIDE_PIXELS, strength * appear);
-			// A new card pushes the older ones down as it slides in.
-			y += (HEIGHT + GAP) * appear;
-			strength *= OLDER_FADE;
-		}
+		int fit = Math.max(0, (canvasHeight - top - MORE_HEIGHT) / (HEIGHT + GAP));
+		int shown = Math.min(cards.size(), fit);
 		int hidden = source.size() - shown;
+		double y = top;
 		if (hidden > 0)
 		{
 			String more = "+" + hidden + " more";
 			g.setFont(SMALL_FONT);
 			g.setColor(Ease.withAlpha(AfkOverlay.TEXT, alpha * 0.5));
-			g.drawString(more, (canvasWidth - g.getFontMetrics().stringWidth(more)) / 2, (float) y + 12);
+			g.drawString(more, (canvasWidth - g.getFontMetrics().stringWidth(more)) / 2, (float) y + 10);
+			y += MORE_HEIGHT;
+		}
+		// Newest last, so a conversation reads downwards like the chatbox.
+		for (int i = shown - 1; i >= 0; i--)
+		{
+			Card card = cards.get(i);
+			double age = (now - card.receivedNanos) / 1e9;
+			double appear = Ease.approach(0, 1, Math.max(age, 0), SLIDE_SECONDS);
+			double strength = alpha * Math.pow(OLDER_FADE, i);
+			drawCard(g, card, (canvasWidth - card.width) / 2, y + (1 - appear) * SLIDE_PIXELS, strength * appear);
+			y += HEIGHT + GAP;
 		}
 	}
 
