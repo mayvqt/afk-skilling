@@ -6,7 +6,7 @@ import javax.inject.Singleton;
 
 /**
  * Per-tick AFK state: dimmed while an activity runs, alerting once the player stands idle after it, takes
- * damage or fills their inventory. An alert stays until the user presses a key or clicks; while dimmed, the
+ * damage, fills their inventory or is about to be logged out. An alert stays until the user presses a key or clicks; while dimmed, the
  * same input lifts the dim for a moment so they can look around or type.
  */
 @Singleton

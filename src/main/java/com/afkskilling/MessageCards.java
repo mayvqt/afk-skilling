@@ -12,38 +12,47 @@ import java.text.AttributedString;
 import java.util.ArrayList;
 import java.util.List;
 
-/** The newest missed messages as a stack of soft cards that slide in and fade out together. */
+/**
+ * The newest missed messages as a stack of soft cards that slide in and fade out together. Messages in a row
+ * from one sender share the title on the newest.
+ */
 final class MessageCards
 {
-	private static final int MAX_CARDS = 3;
-	private static final int WIDTH = 400;
-	private static final int PADDING = 18;
-	private static final int GAP = 8;
-	private static final int ARC = 16;
-	private static final int SENDER_BASELINE = 23;
-	private static final int TEXT_BASELINE = 44;
-	private static final int LINE_HEIGHT = 20;
-	private static final int BOTTOM = 14;
+	private static final int MAX_CARDS = 12;
+	private static final int WIDTH = 320;
+	private static final int PADDING = 15;
+	private static final int GAP = 4;
+	private static final int ARC = 10;
+	private static final int SENDER_BASELINE = 17;
+	private static final int TEXT_BASELINE = 34;
+	private static final int UNTITLED_BASELINE = 18;
+	private static final int LINE_HEIGHT = 16;
+	private static final int BOTTOM = 9;
+	private static final int MORE_HEIGHT = 16;
 	private static final double FADE_SECONDS = 0.6;
 	private static final double SLIDE_SECONDS = 0.7;
 	private static final double SLIDE_PIXELS = 14;
-	private static final double OLDER_FADE = 0.8;
+	private static final double OLDER_FADE = 0.94;
 	private static final Color CARD = new Color(28, 26, 36);
-	private static final Font SENDER_FONT = new Font(Font.SANS_SERIF, Font.BOLD, 13);
-	private static final Font TEXT_FONT = new Font(Font.SANS_SERIF, Font.PLAIN, 15);
-	private static final Font SMALL_FONT = new Font(Font.SANS_SERIF, Font.PLAIN, 12);
+	private static final Font SENDER_FONT = new Font(Font.SANS_SERIF, Font.BOLD, 12);
+	private static final Font TEXT_FONT = new Font(Font.SANS_SERIF, Font.PLAIN, 13);
+	private static final Font SMALL_FONT = new Font(Font.SANS_SERIF, Font.PLAIN, 11);
 
 	private static final class Card
 	{
 		private final MissedMessages.Message message;
+		private final boolean titled;
 		private final List<TextLayout> lines;
+		private final int textBaseline;
 		private final int height;
 
-		private Card(MissedMessages.Message message, FontRenderContext context)
+		private Card(MissedMessages.Message message, boolean titled, FontRenderContext context)
 		{
 			this.message = message;
+			this.titled = titled;
+			textBaseline = titled ? TEXT_BASELINE : UNTITLED_BASELINE;
 			lines = wrap(message.getText(), context);
-			height = TEXT_BASELINE + LINE_HEIGHT * Math.max(0, lines.size() - 1) + BOTTOM;
+			height = textBaseline + LINE_HEIGHT * Math.max(0, lines.size() - 1) + BOTTOM;
 		}
 	}
 
@@ -76,7 +85,7 @@ final class MessageCards
 		int shown = 0;
 		for (Card card : cards)
 		{
-			if (y + card.height > canvasHeight)
+			if (y + card.height + MORE_HEIGHT > canvasHeight)
 			{
 				break;
 			}
@@ -102,9 +111,11 @@ final class MessageCards
 	{
 		source = messages;
 		cards = new ArrayList<>();
+		String above = null;
 		for (MissedMessages.Message message : messages.subList(0, Math.min(MAX_CARDS, messages.size())))
 		{
-			cards.add(new Card(message, context));
+			cards.add(new Card(message, !message.getSender().equals(above), context));
+			above = message.getSender();
 		}
 	}
 
@@ -120,18 +131,21 @@ final class MessageCards
 		g.setColor(Ease.withAlpha(accent, alpha * 0.25));
 		g.draw(shape);
 		g.setColor(Ease.withAlpha(accent, alpha * 0.9));
-		g.fill(new RoundRectangle2D.Double(x + 7, y + 12, 3, card.height - 24, 3, 3));
+		g.fill(new RoundRectangle2D.Double(x + 7, y + 8, 2, card.height - 16, 2, 2));
 
-		g.setFont(SENDER_FONT);
-		g.drawString(sender, x + PADDING, (float) y + SENDER_BASELINE);
+		if (card.titled)
+		{
+			g.setFont(SENDER_FONT);
+			g.drawString(sender, x + PADDING, (float) y + SENDER_BASELINE);
 
-		String when = when(age);
-		g.setFont(SMALL_FONT);
-		g.setColor(Ease.withAlpha(AfkOverlay.TEXT, alpha * 0.5));
-		g.drawString(when, x + WIDTH - PADDING - g.getFontMetrics().stringWidth(when), (float) y + SENDER_BASELINE);
+			String when = when(age);
+			g.setFont(SMALL_FONT);
+			g.setColor(Ease.withAlpha(AfkOverlay.TEXT, alpha * 0.5));
+			g.drawString(when, x + WIDTH - PADDING - g.getFontMetrics().stringWidth(when), (float) y + SENDER_BASELINE);
+		}
 
 		g.setColor(Ease.withAlpha(AfkOverlay.TEXT, alpha * 0.92));
-		float baseline = (float) y + TEXT_BASELINE;
+		float baseline = (float) y + card.textBaseline;
 		for (TextLayout line : card.lines)
 		{
 			line.draw(g, x + PADDING, baseline);

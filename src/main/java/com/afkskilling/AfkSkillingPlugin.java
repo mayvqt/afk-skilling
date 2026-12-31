@@ -9,6 +9,7 @@ import lombok.extern.slf4j.Slf4j;
 import net.runelite.api.Actor;
 import net.runelite.api.ChatMessageType;
 import net.runelite.api.Client;
+import net.runelite.api.Constants;
 import net.runelite.api.GameState;
 import net.runelite.api.ItemContainer;
 import net.runelite.api.NPC;
@@ -43,6 +44,7 @@ public class AfkSkillingPlugin extends Plugin
 	// gameval has no constant for "no animation"; the legacy AnimationID.IDLE is deprecated.
 	private static final int NO_ANIMATION = -1;
 	private static final int INVENTORY_SLOTS = 28;
+	private static final int LOGOUT_WARNING_CLIENT_TICKS = 30_000 / Constants.CLIENT_TICK_LENGTH;
 
 	@Inject
 	private Client client;
@@ -216,10 +218,21 @@ public class AfkSkillingPlugin extends Plugin
 			}
 		}
 		tracker.tick(active, idle, config.alertDelay());
+		if (config.logoutWarning() && logoutSoon())
+		{
+			tracker.alert("Logout");
+		}
 		if (log.isDebugEnabled())
 		{
 			logChange(player, active);
 		}
+	}
+
+	/** The game logs out on the more recent of the two, so either a key press or the mouse holds it off. */
+	private boolean logoutSoon()
+	{
+		int idleClientTicks = Math.min(client.getKeyboardIdleTicks(), client.getMouseIdleTicks());
+		return idleClientTicks >= client.getIdleTimeout() - LOGOUT_WARNING_CLIENT_TICKS;
 	}
 
 	/** For adding activities: logs the animation and target ids to match on, once per change. */

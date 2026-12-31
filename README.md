@@ -1,7 +1,25 @@
 # AFK Skilling
 
-Dims the screen while you AFK skill, then pulses a soft full-screen glow when you go idle. The glow stays until you press a key or click.
-
-Private messages you miss while it's dark show up under the caption. Pressing a key or clicking lifts the dim, and it settles back once you stop.
+Dims your screen while you AFK, then glows when you need to come back.
 
 ![Fishing anglers with the screen dimmed](screenshot.png)
+
+**Glows when**
+- you go idle
+- your inventory fills up
+- something attacks you
+- you're about to log out
+
+It keeps pulsing until you click or press a key.
+
+**Works with**
+- **Fishing:** anglers, karambwans, infernal and sacred eels
+- **Mining:** shooting stars, Motherlode, amethyst, dense essence, calcified rocks
+- **Woodcutting:** magics, yews, redwoods, ironwoods, infected roots, teaks, mahoganies
+- **Other:** salvaging, Gemstone Crab, Plank Make, campfires
+
+Everything has its own toggle. Teaks, mahoganies and all other fishing and mining spots are off by default, so power-skilling doesn't set it off every few seconds.
+
+**Missed DMs** show up on the dimmed screen. Click or press a key to clear them.
+
+Need to look around? Any click or key lifts the dim for a few seconds. How dark it gets, the glow colours and the timings are all in the settings.
