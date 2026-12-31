@@ -21,7 +21,7 @@ It keeps pulsing until you click or press a key.
 - **Processing:** cooking, furnace, anvil, glassblowing, spinning, bow cutting, altar bones, libation bowl
 - **Other:** salvaging, Gemstone Crab, Plank Make, campfires
 
-Everything has its own toggle. The shorter stuff is off by default so it doesn't go off all the time: teaks, mahoganies, anvil, glassblowing, spinning, bow cutting, and all other fishing and mining spots.
+Everything has its own toggle. The shorter stuff is off by default so it doesn't go off all the time: teaks, mahoganies, anvil, spinning, bow cutting, and all other fishing and mining spots.
 
 **Missed DMs** show up on the dimmed screen. Click or press a key to clear them.
 
