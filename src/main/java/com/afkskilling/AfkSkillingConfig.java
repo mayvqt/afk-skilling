@@ -433,13 +433,13 @@ public interface AfkSkillingConfig extends Config
 	@ConfigItem(
 		keyName = "glassblowing",
 		name = "Glassblowing",
-		description = "Blowing molten glass. Off by default: an inventory takes under a minute",
+		description = "Blowing molten glass",
 		section = processing,
 		position = 4
 	)
 	default boolean glassblowing()
 	{
-		return false;
+		return true;
 	}
 
 	@ConfigItem(
