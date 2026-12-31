@@ -2,7 +2,7 @@
 
 Dims your screen while you AFK, then glows when you need to come back.
 
-![Fishing anglers with the screen dimmed](screenshot.png)
+![Mining with the screen dimmed](screenshot.png)
 
 **Glows when**
 - you go idle
