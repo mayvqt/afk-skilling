@@ -69,27 +69,25 @@ final class Repeating implements AfkActivity
 		ticksSinceSeen = gapTicks + 1;
 	}
 
-	private static Repeating of(String skill, Predicate<AfkSkillingConfig> enabled, Integer... animations)
+	private static Repeating of(String skill, Predicate<AfkSkillingConfig> enabled, Set<Integer> animations)
 	{
-		Set<Integer> set = Set.of(animations);
-		return new Repeating(skill, GAP_TICKS, enabled, (client, player) -> set.contains(player.getAnimation()));
+		return new Repeating(skill, GAP_TICKS, enabled, (client, player) -> animations.contains(player.getAnimation()));
 	}
 
 	static Repeating plankMake()
 	{
-		return of("Magic", AfkSkillingConfig::plankMake, AnimationID.DREAM_PLAYER_MAKE_PLANK_SPELL);
+		return of("Magic", AfkSkillingConfig::plankMake, Set.of(AnimationID.DREAM_PLAYER_MAKE_PLANK_SPELL));
 	}
 
 	/** The Forestry campfire never goes out; it stops when the player runs out of logs. */
 	static Repeating campfire()
 	{
-		return new Repeating("Firemaking", GAP_TICKS, AfkSkillingConfig::campfire,
-			(client, player) -> CAMPFIRE_ANIMATIONS.contains(player.getAnimation()));
+		return of("Firemaking", AfkSkillingConfig::campfire, CAMPFIRE_ANIMATIONS);
 	}
 
 	static Repeating cooking()
 	{
-		return of("Cooking", AfkSkillingConfig::cooking, AnimationID.HUMAN_COOKING, AnimationID.HUMAN_FIRECOOKING);
+		return of("Cooking", AfkSkillingConfig::cooking, Set.of(AnimationID.HUMAN_COOKING, AnimationID.HUMAN_FIRECOOKING));
 	}
 
 	/** Cannonballs also play the pick-up-from-floor animation, which only counts beside a furnace. */
@@ -102,27 +100,29 @@ final class Repeating implements AfkActivity
 
 	static Repeating anvil()
 	{
-		return of("Smithing", AfkSkillingConfig::anvil, AnimationID.HUMAN_SMITHING, AnimationID.HUMAN_SMITHING_IMCANDO_HAMMER);
+		return of("Smithing", AfkSkillingConfig::anvil,
+			Set.of(AnimationID.HUMAN_SMITHING, AnimationID.HUMAN_SMITHING_IMCANDO_HAMMER));
 	}
 
 	static Repeating glassblowing()
 	{
-		return of("Crafting", AfkSkillingConfig::glassblowing, AnimationID.HUMAN_GLASSBLOWING);
+		return of("Crafting", AfkSkillingConfig::glassblowing, Set.of(AnimationID.HUMAN_GLASSBLOWING));
 	}
 
 	static Repeating spinning()
 	{
-		return of("Crafting", AfkSkillingConfig::spinning, AnimationID.HUMAN_SPINNINGWHEEL_60, AnimationID.HUMAN_SPINNINGWHEEL_90);
+		return of("Crafting", AfkSkillingConfig::spinning,
+			Set.of(AnimationID.HUMAN_SPINNINGWHEEL_60, AnimationID.HUMAN_SPINNINGWHEEL_90));
 	}
 
 	static Repeating bowCutting()
 	{
-		return of("Fletching", AfkSkillingConfig::bowCutting, AnimationID.HUMAN_FLETCHING);
+		return of("Fletching", AfkSkillingConfig::bowCutting, Set.of(AnimationID.HUMAN_FLETCHING));
 	}
 
 	static Repeating altarBones()
 	{
-		return of("Prayer", AfkSkillingConfig::altarBones, AnimationID.HUMAN_BONE_SACRIFICE);
+		return of("Prayer", AfkSkillingConfig::altarBones, Set.of(AnimationID.HUMAN_BONE_SACRIFICE));
 	}
 
 	/** Any animation beside the bowl counts, as the sacrifice has no animation of its own in gameval. */
