@@ -22,4 +22,6 @@ Everything has its own toggle. Teaks, mahoganies and all other fishing and minin
 
 **Missed DMs** show up on the dimmed screen. Click or press a key to clear them.
 
+![Missed DMs under the caption](messages.png)
+
 Need to look around? Any click or key lifts the dim for a few seconds. How dark it gets, the glow colours and the timings are all in the settings.
