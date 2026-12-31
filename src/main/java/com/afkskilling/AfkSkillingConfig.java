@@ -397,13 +397,13 @@ public interface AfkSkillingConfig extends Config
 	@ConfigItem(
 		keyName = "cooking",
 		name = "Cooking",
-		description = "Cooking on a range or fire",
+		description = "Cooking on a range or fire. Off by default",
 		section = processing,
 		position = 1
 	)
 	default boolean cooking()
 	{
-		return true;
+		return false;
 	}
 
 	@ConfigItem(
