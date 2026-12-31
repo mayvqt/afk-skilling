@@ -42,7 +42,7 @@ import net.runelite.client.util.Text;
 public class AfkSkillingPlugin extends Plugin
 {
 	// gameval has no constant for "no animation"; the legacy AnimationID.IDLE is deprecated.
-	private static final int NO_ANIMATION = -1;
+	static final int NO_ANIMATION = -1;
 	private static final int INVENTORY_SLOTS = 28;
 	private static final int LOGOUT_WARNING_CLIENT_TICKS = 30_000 / Constants.CLIENT_TICK_LENGTH;
 
@@ -119,7 +119,9 @@ public class AfkSkillingPlugin extends Plugin
 		// Built per start: Repeating keeps per-tick state that must not survive a restart.
 		activities = List.of(
 			new Fishing(), new Mining(), new Woodcutting(), new Salvaging(), new GemstoneCrab(),
-			Repeating.plankMake(), Repeating.campfire());
+			Repeating.plankMake(), Repeating.campfire(), Repeating.cooking(), Repeating.furnace(), Repeating.anvil(),
+			Repeating.glassblowing(), Repeating.spinning(), Repeating.bowCutting(), Repeating.altarBones(),
+			Repeating.libationBowl());
 		// Without this, enabling the plugin mid Plank Make reads the next inventory change as newly full.
 		clientThread.invoke(() ->
 		{

@@ -1,8 +1,11 @@
 package com.afkskilling;
 
+import java.util.Locale;
 import java.util.function.IntFunction;
 import javax.annotation.Nullable;
+import net.runelite.api.Client;
 import net.runelite.api.GameObject;
+import net.runelite.api.ObjectComposition;
 import net.runelite.api.Player;
 import net.runelite.api.Tile;
 import net.runelite.api.WallObject;
@@ -17,6 +20,19 @@ final class Nearby
 {
 	private Nearby()
 	{
+	}
+
+	/** The object's name in lower case, empty if it has none. */
+	static String name(Client client, int objectId)
+	{
+		ObjectComposition composition = client.getObjectDefinition(objectId);
+		// Multilocs, such as farming patch trees: the base object is the patch, the grown tree is its impostor.
+		if (composition != null && composition.getImpostorIds() != null)
+		{
+			composition = composition.getImpostor();
+		}
+		String name = composition == null ? null : composition.getName();
+		return name == null ? "" : name.toLowerCase(Locale.ROOT);
 	}
 
 	/** The first non-null classification of a nearby wall or game object's id. */

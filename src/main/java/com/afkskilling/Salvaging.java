@@ -5,10 +5,13 @@ import net.runelite.api.Client;
 import net.runelite.api.Player;
 import net.runelite.api.gameval.AnimationID;
 
-/** Sailing salvaging with a hook. The hook's idle, inactive and reset animations don't count as salvaging. */
+/** Sailing salvaging with a hook. The idle animations are the wait for the next catch, so they count. */
 final class Salvaging implements AfkActivity
 {
 	private static final Set<Integer> SALVAGING_ANIMATIONS = Set.of(
+		AnimationID.SAILING_HUMAN_SALVAGE_HOOK_KANDARIN_1X3_IDLE01,
+		AnimationID.SAILING_HUMAN_SALVAGE_HOOK_KANDARIN_2X5_IDLE01,
+		AnimationID.SAILING_HUMAN_SALVAGE_HOOK_KANDARIN_3X8_IDLE01,
 		AnimationID.SAILING_HUMAN_SALVAGE_HOOK_KANDARIN_1X3_SALVAGING01,
 		AnimationID.SAILING_HUMAN_SALVAGE_HOOK_KANDARIN_1X3_PULL01,
 		AnimationID.SAILING_HUMAN_SALVAGE_HOOK_KANDARIN_1X3_INTERACT01,

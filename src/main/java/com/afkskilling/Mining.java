@@ -108,6 +108,8 @@ final class Mining implements AfkActivity
 			ObjectID.ARCEUUS_RUNESTONE_BASE_MINE,
 			ObjectID.ARCEUUS_RUNESTONE_MIDDLE_MINE,
 			ObjectID.ARCEUUS_RUNESTONE_TOP_MINE),
+		DAEYALT(AfkSkillingConfig::miningDaeyalt,
+			ObjectID.DAEYALT_STONE_TOP_ACTIVE),
 		CALCIFIED(AfkSkillingConfig::miningCalcified,
 			ObjectID.VARLAMORE_MINING_ROCK,
 			ObjectID.VARLAMORE_MINING_ROCK02,
