@@ -21,7 +21,7 @@ It keeps pulsing until you click or press a key.
 - **Processing:** cooking, furnace, anvil, glassblowing, spinning, bow cutting, altar bones, libation bowl
 - **Other:** salvaging, Gemstone Crab, Plank Make, campfires
 
-Everything has its own toggle. Teaks, mahoganies and all other fishing and mining spots are off by default, so power-skilling doesn't set it off every few seconds.
+Everything has its own toggle. Teaks, mahoganies and all other fishing and mining spots are off by default, so power-skilling doesn't set it off every few seconds. Cooking is off by default too.
 
 **Missed DMs** show up on the dimmed screen. Click or press a key to clear them.
 
